@@ -175,6 +175,42 @@ describe('parseSourceMap', () => {
 });
 
 describe('attributeBytes', () => {
+  it('does not cut an emoji in two when a column falls between its halves', () => {
+    // "😀😀": 4 UTF-16 units, 8 bytes. A mapping at column 1 is inside the first emoji; counting
+    // each half as a broken character would give 3 + 3 bytes for it instead of 4 (found by the
+    // property tests). The emoji goes to the segment before the column.
+    const result = attributeBytes(
+      '😀😀',
+      map(
+        ['src/a.js', 'src/b.js'],
+        [
+          [
+            [0, 0, 0, 0],
+            [1, 1, 0, 0],
+          ],
+        ],
+      ),
+    );
+    expect(result.firstPartyBytes + result.unattributedBytes).toBe(8);
+  });
+
+  it('clamps negative and out-of-range columns instead of slicing from the end', () => {
+    const code = 'abcdef';
+    const result = attributeBytes(
+      code,
+      map(
+        ['src/a.js'],
+        [
+          [
+            [-3, 0, 0, 0],
+            [99, 0, 0, 0],
+          ],
+        ],
+      ),
+    );
+    expect(result.firstPartyBytes + result.unattributedBytes).toBe(code.length);
+  });
+
   it('assigns each segment the columns up to the next segment', () => {
     // "aaaabbb\ncc": source 0 covers 0-4, source 1 covers 4-7, line 2 from source 0
     const result = attributeBytes(

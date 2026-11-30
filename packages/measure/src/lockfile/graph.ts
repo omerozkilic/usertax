@@ -32,6 +32,23 @@ export class LockfileError extends Error {
   override readonly name = 'LockfileError';
 }
 
+/**
+ * Runs a lockfile parser so that a lockfile it does not expect fails the way an unsupported one
+ * does, with a {@link LockfileError} that the callers turn into a warning. A lockfile is
+ * untrusted input: valid JSON that is not an object (`null`), a syntax error in the YAML or an
+ * entry of the wrong type would otherwise end the whole measurement with an internal error.
+ * Only the kind of the error is named, not its message, which can quote the file.
+ */
+export function guardLockfile<T>(name: string, read: () => T): T {
+  try {
+    return read();
+  } catch (error) {
+    if (error instanceof LockfileError) throw error;
+    const kind = error instanceof Error ? error.name : 'unexpected content';
+    throw new LockfileError(`${name} could not be read (${kind})`);
+  }
+}
+
 const MAX_VIA = 3;
 /** A longer chain is not shown; the schema allows ten names. */
 const MAX_CHAIN = 10;

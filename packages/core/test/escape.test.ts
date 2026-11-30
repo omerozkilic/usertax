@@ -32,6 +32,15 @@ describe('inlineCode', () => {
     expect(inlineCode('a|b', { table: false })).toBe('`a|b`');
   });
 
+  it('keeps a pipe escaped after a backslash, so the text cannot split the table cell', () => {
+    // `\\|` would be an escaped backslash followed by a cell separator. Found by the property
+    // tests (properties.test.ts): the rest of the text moved into the next columns.
+    expect(inlineCode('\\|')).toBe('`\\\\\\|`');
+    // An even number of backslashes before the pipe gets one more, an odd number gets two.
+    expect(inlineCode('a\\\\|b')).toBe('`a\\\\\\|b`');
+    expect(inlineCode('\\|', { table: false })).toBe('`\\|`');
+  });
+
   it('replaces backticks so the span cannot be closed early', () => {
     expect(inlineCode('x` <b>y</b> `z')).toBe("`x' <b>y</b> 'z`");
   });

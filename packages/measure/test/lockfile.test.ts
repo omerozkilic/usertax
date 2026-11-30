@@ -208,6 +208,31 @@ packages:
   });
 });
 
+describe('lockfiles that are not what they say', () => {
+  // Found by the property tests: valid JSON that is not an object, or a YAML syntax error, ended
+  // the measurement with a TypeError or a YAMLParseError instead of an unreadable lockfile.
+  it.each([
+    ['package-lock.json', 'null', (text: string) => parseNpmLock(text)],
+    [
+      'package-lock.json',
+      '{"lockfileVersion":3,"packages":{"":null}}',
+      (text: string) => parseNpmLock(text),
+    ],
+    ['bun.lock', 'null', (text: string) => parseBunLock(text)],
+    ['pnpm-lock.yaml', "  'a@1':importers:", (text: string) => parsePnpmLock(text)],
+    ['yarn.lock', '__metadata:__metadata:', (text: string) => parseYarnLock(text, [])],
+  ])('%s: %j is reported as a LockfileError', (_name, text, parse) => {
+    expect(() => parse(text)).toThrow(LockfileError);
+  });
+
+  it('names only the kind of error, never text of the file', () => {
+    const secret = 'ghp_0123456789abcdefghijklmnopqrstuvwxyz';
+    expect(() => parsePnpmLock(`${secret}: [`)).toThrow(
+      /^pnpm-lock\.yaml could not be read \(\w+\)$/,
+    );
+  });
+});
+
 describe('parseNpmLock', () => {
   it('resolves nested node_modules before hoisted ones', () => {
     const graph = parseNpmLock(

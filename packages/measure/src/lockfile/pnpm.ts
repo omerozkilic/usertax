@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 import { parse } from 'yaml';
-import { LockfileError } from './graph.js';
+import { LockfileError, guardLockfile } from './graph.js';
 import type { Importer, LockGraph, LockNode } from './graph.js';
 
 interface ImporterDeps {
@@ -41,6 +41,10 @@ function splitKey(key: string): { name: string; version: string } {
  * `snapshots`; in v6 in `packages`, with keys prefixed by `/`.
  */
 export function parsePnpmLock(text: string): LockGraph {
+  return guardLockfile('pnpm-lock.yaml', () => readPnpmLock(text));
+}
+
+function readPnpmLock(text: string): LockGraph {
   const lock = parse(text) as PnpmLock | null;
   const version = Number.parseFloat(String(lock?.lockfileVersion ?? ''));
   if (lock === null || !(version >= 6 && version < 10)) {

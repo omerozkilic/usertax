@@ -337,6 +337,20 @@ function utf8Length(text: string): number {
 }
 
 /**
+ * A column of a mapping as an index into `line` that does not cut a character in two. Columns
+ * count UTF-16 units; a column between the two halves of a surrogate pair (an emoji, say) would
+ * make each half a broken character of 3 bytes instead of the 4 of the whole. The column is
+ * moved after the pair, the same way for every segment, so the pieces still add up to the line.
+ * A column outside the line, negative or not a number (the map is untrusted) is clamped.
+ */
+function boundary(line: string, column: number): number {
+  const at = Number.isFinite(column) ? Math.min(Math.max(0, Math.trunc(column)), line.length) : 0;
+  const high = at > 0 ? line.charCodeAt(at - 1) : 0;
+  const low = at < line.length ? line.charCodeAt(at) : 0;
+  return high >= 0xd800 && high <= 0xdbff && low >= 0xdc00 && low <= 0xdfff ? at + 1 : at;
+}
+
+/**
  * Attributes every byte of a generated file to the original source of its mapping segment.
  * A segment covers the generated columns up to the next segment on the same line.
  *
@@ -359,11 +373,10 @@ export function attributeBytes(
 
   for (const [lineIndex, line] of lines.entries()) {
     const segments = [...(decoded[lineIndex] ?? [])].sort((a, b) => a[0] - b[0]);
-    const firstColumn = segments[0]?.[0] ?? line.length;
-    unattributed += utf8Length(line.slice(0, Math.min(firstColumn, line.length)));
+    unattributed += utf8Length(line.slice(0, boundary(line, segments[0]?.[0] ?? line.length)));
     for (const [index, segment] of segments.entries()) {
-      const start = Math.min(segment[0], line.length);
-      const end = Math.min(segments[index + 1]?.[0] ?? line.length, line.length);
+      const start = boundary(line, segment[0]);
+      const end = boundary(line, segments[index + 1]?.[0] ?? line.length);
       if (end <= start) continue;
       const bytes = utf8Length(line.slice(start, end));
       const sourceIndex = segment.length >= 4 ? segment[1] : undefined;

@@ -1,4 +1,4 @@
-import { LockfileError } from './graph.js';
+import { LockfileError, guardLockfile } from './graph.js';
 import type { DirectDependency, Importer, LockGraph, LockNode } from './graph.js';
 
 type Deps = Record<string, string>;
@@ -102,6 +102,10 @@ function resolve(
 
 /** Parses Bun's text lockfile, `bun.lock`. The binary `bun.lockb` is not supported. */
 export function parseBunLock(text: string): LockGraph {
+  return guardLockfile('bun.lock', () => readBunLock(text));
+}
+
+function readBunLock(text: string): LockGraph {
   let lock: BunLock;
   try {
     lock = JSON.parse(stripTrailingCommas(text)) as BunLock;
