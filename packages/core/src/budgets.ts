@@ -24,7 +24,7 @@ export const budgetSchema = z
       [b.max, b.min, b.maxIncrease, b.maxDecrease, b.maxIncreasePercent, b.maxDecreasePercent].some(
         (limit) => limit !== undefined,
       ),
-    { message: 'a budget needs at least one limit (max, min, maxIncrease, …)' },
+    { error: 'a budget needs at least one limit (max, min, maxIncrease, …)' },
   );
 export type Budget = z.output<typeof budgetSchema>;
 export type BudgetInput = z.input<typeof budgetSchema>;
