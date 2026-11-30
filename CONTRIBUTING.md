@@ -22,6 +22,10 @@ pnpm check
 | `pnpm check`                        | Everything CI runs                                     |
 | `uvx zizmor .`                      | Lint the GitHub workflows like CI does (needs `uv`)    |
 
+The property tests (`properties.test.ts`) use a fixed seed in CI, so a failure reproduces. To look
+for new failures, run them with another seed and more runs:
+`USERTAX_FUZZ_SEED=$RANDOM USERTAX_FUZZ_RUNS=5000 pnpm test properties`.
+
 ## Repository layout
 
 - `packages/core`: pure logic (schema, diff, attribution, budgets, rendering). No I/O.
