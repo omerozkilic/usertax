@@ -1,6 +1,6 @@
 import { parse } from 'yaml';
 import type { PackageJson } from '../detect.js';
-import { LockfileError } from './graph.js';
+import { LockfileError, guardLockfile } from './graph.js';
 import type { Importer, LockGraph, LockNode } from './graph.js';
 
 interface YarnEntry {
@@ -85,6 +85,10 @@ export interface YarnWorkspace {
  * workspace manifests are passed in; Yarn 2+ lockfiles contain `name@workspace:path` entries.
  */
 export function parseYarnLock(text: string, workspaces: readonly YarnWorkspace[]): LockGraph {
+  return guardLockfile('yarn.lock', () => readYarnLock(text, workspaces));
+}
+
+function readYarnLock(text: string, workspaces: readonly YarnWorkspace[]): LockGraph {
   const berry = /^__metadata:/m.test(text);
   const entries = berry ? parseBerry(text) : parseClassic(text);
   const nodes = new Map<string, LockNode>();

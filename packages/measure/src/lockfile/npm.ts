@@ -1,4 +1,4 @@
-import { LockfileError } from './graph.js';
+import { LockfileError, guardLockfile } from './graph.js';
 import type { Importer, LockGraph, LockNode } from './graph.js';
 
 interface NpmEntry {
@@ -42,6 +42,10 @@ function resolve(
 
 /** Parses `package-lock.json` / `npm-shrinkwrap.json` (lockfile versions 2 and 3). */
 export function parseNpmLock(text: string): LockGraph {
+  return guardLockfile('package-lock.json', () => readNpmLock(text));
+}
+
+function readNpmLock(text: string): LockGraph {
   let lock: NpmLock;
   try {
     lock = JSON.parse(text) as NpmLock;
