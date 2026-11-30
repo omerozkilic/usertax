@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/omerozkilic/usertax/compare/v0.4.0...v0.4.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **core,measure:** fix four flaws found by property-based tests (fast-check) ([#102](https://github.com/omerozkilic/usertax/issues/102)) ([14b7834](https://github.com/omerozkilic/usertax/commit/14b7834c7936fe29cee0fbc6f8b98cd0f5b182fc))
+* **core:** use the error parameter of zod refinements instead of message ([#105](https://github.com/omerozkilic/usertax/issues/105)) ([74b8767](https://github.com/omerozkilic/usertax/commit/74b876776aca239a802d24bcedb1d873b38dc6e0))
+
 ## [0.4.0](https://github.com/omerozkilic/usertax/compare/v0.3.0...v0.4.0) (2026-11-20)
 
 
