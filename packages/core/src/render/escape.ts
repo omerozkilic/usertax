@@ -37,7 +37,16 @@ export function inlineCode(
   options: { table?: boolean; maxLength?: number } = {},
 ): string {
   let content = clean(text, options.maxLength ?? DEFAULT_MAX_LENGTH).replace(/`/g, "'");
-  if (options.table ?? true) content = content.replace(/\|/g, '\\|');
+  // A pipe is escaped with a backslash, but a backslash also escapes the one before it: in
+  // `\\|` the pipe is a cell separator again, so text that ends in a backslash before a pipe
+  // would split the cell and move the rest of the text into the next columns. The pipe stays
+  // escaped when an odd number of backslashes precedes it; in a code span the extra backslash
+  // is shown, which is the lesser evil.
+  if (options.table ?? true) {
+    content = content.replace(/(\\*)\|/g, (_, slashes: string) =>
+      slashes.length % 2 === 0 ? `${slashes}\\|` : `${slashes}\\\\|`,
+    );
+  }
   if (content.trim() === '') content = ' ';
   return `\`${content}\``;
 }
