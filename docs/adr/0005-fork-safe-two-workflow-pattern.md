@@ -73,6 +73,18 @@ No input of the action requires a secret.
 - Deterministic mutation fuzz tests (`packages/core/test/fuzz.test.ts`) damage a valid report and
   check that whatever parses also diffs and renders into Markdown that GitHub's renderer shows
   without raw HTML, foreign links or a second marker.
+- Property-based tests (fast-check, `properties.test.ts` in `packages/core` and
+  `packages/measure`) generate the input instead. They cover what a pull request controls: the
+  text of a report, the text that is escaped into a table cell, the glob patterns of budgets
+  applied to metric ids, and every reader of build output (HTML, CSS, JavaScript imports, paths,
+  source maps, manifests, lockfiles and APK / AAB / IPA archives). The properties are the readers'
+  own promises: they return or throw the error they document, finish quickly, stay in bounds,
+  never resolve a path outside the build output, and account for every byte. The seed is fixed,
+  so a failure reproduces; the counterexample is printed. The first runs found three flaws, now
+  fixed: a glob with several `*` took polynomial time on a long metric id, a backslash before a
+  pipe could split the cell of `inlineCode` in a table, and a lockfile that is valid JSON but not
+  an object ended the measurement with an internal error. Mapping columns inside a surrogate pair
+  also broke the byte accounting of source maps.
 
 ## Consequences
 
