@@ -44,7 +44,7 @@ export const appConfigSchema = z
       })
       .strict()
       .refine((l) => l.startCommand === undefined || l.baseUrl !== undefined, {
-        message: 'startCommand needs baseUrl, the address the started server listens on',
+        error: 'startCommand needs baseUrl, the address the started server listens on',
       })
       .optional(),
   })
