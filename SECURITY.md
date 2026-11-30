@@ -8,7 +8,8 @@ current major version is supported.
 ## Reporting a vulnerability
 
 Please do **not** open a public issue. Use GitHub's private vulnerability reporting: open the
-repository's **Security** tab and choose **Report a vulnerability**. You will get an answer
+repository's **Security** tab and choose **Report a vulnerability**, or go straight to
+<https://github.com/omerozkilic/usertax/security/advisories/new>. You will get an answer
 within 7 days.
 
 ## Security model
