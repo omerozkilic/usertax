@@ -28,7 +28,7 @@
     "usertax": "./bin/usertax.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@usertax/core": "workspace:*",
     "@usertax/measure": "workspace:*",
     "zod": "^4.6.7"
